@@ -40,7 +40,7 @@ def home() -> str:
         async function api(url, method='GET') {
           const r = await fetch(url, {method});
           document.getElementById('status').textContent = JSON.stringify(await r.json(), null, 2);
-          refresh();
+          setInterval(async()=>{const r=await fetch("/api/ftp/progress");if(r.ok){document.getElementById("status").textContent=JSON.stringify(await r.json(),null,2);}},3000);refresh();
         }
         async function refresh() {
           const lib = await (await fetch('/api/library')).json();
