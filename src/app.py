@@ -106,9 +106,13 @@ def ftp_progress():
 
 @app.post("/api/library/{folder_name}/ftp")
 def send_ftp(folder_name: str):
-    xex_dir = settings.library_dir / folder_name / "xex"
+    folder = settings.library_dir / folder_name
+    xex_dir = folder / "xex"
     if not xex_dir.exists():
-        raise HTTPException(status_code=404, detail="Pasta xex não encontrada")
+        if folder.exists() and any(f.name.lower() == "default.xex" for f in folder.rglob("*") if f.is_file()):
+            xex_dir = folder
+        else:
+            raise HTTPException(status_code=404, detail="Pasta xex não encontrada")
     cfg = load_ftp_config(settings.ftp_config_path)
     if not cfg.get("host"):
         raise HTTPException(status_code=400, detail="Configure o FTP em /api/ftp/config")

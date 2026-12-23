@@ -6,12 +6,30 @@ from typing import Callable
 def _ensure_remote_dir(ftp: ftplib.FTP, remote_dir: str) -> None:
     parts = [p for p in remote_dir.replace("\\", "/").split("/") if p]
     ftp.cwd("/")
+    cur = ""
     for part in parts:
-        try:
-            ftp.cwd(part)
-        except ftplib.error_perm:
-            ftp.mkd(part)
-            ftp.cwd(part)
+        cur = f"{cur}/{part}"
+        entered = False
+        for candidate in (part, cur):
+            try:
+                ftp.cwd(candidate)
+                entered = True
+                break
+            except ftplib.error_perm:
+                pass
+        if not entered:
+            for target in (part, cur):
+                try:
+                    ftp.mkd(target)
+                    break
+                except ftplib.error_perm:
+                    pass
+            for candidate in (cur, part):
+                try:
+                    ftp.cwd(candidate)
+                    break
+                except ftplib.error_perm:
+                    pass
 
 
 def upload_directory(
@@ -29,12 +47,13 @@ def upload_directory(
 
     with ftplib.FTP() as ftp:
         ftp.connect(host, port, timeout=30)
-        ftp.login(user, password)
+        ftp.login((user or "xbox").strip() or "xbox", password)
         ftp.set_pasv(True)
 
         for file_path in files:
             rel = file_path.relative_to(local_dir)
-            target_parent = f"{remote_dir.rstrip('/')}/{rel.parent.as_posix()}".rstrip("/")
+            rel_parent = "" if str(rel.parent) in (".", "") else rel.parent.as_posix().strip("/")
+            target_parent = f"{remote_dir.rstrip('/')}/{rel_parent}".rstrip("/")
             _ensure_remote_dir(ftp, target_parent)
 
             def _cb(chunk: bytes) -> None:
