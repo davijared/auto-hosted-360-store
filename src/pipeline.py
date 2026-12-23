@@ -63,7 +63,10 @@ def build_iso_from_library(settings: Settings, folder_name: str) -> Path:
     folder = settings.library_dir / folder_name
     xex_dir = folder / "xex"
     if not xex_dir.exists():
-        raise FileNotFoundError(f"Pasta xex não encontrada em {folder}")
+        if any(f.name.lower() == "default.xex" for f in folder.rglob("*") if f.is_file()):
+            xex_dir = folder
+        else:
+            raise FileNotFoundError(f"Pasta xex não encontrada em {folder}")
     iso_out = folder / "iso" / f"{folder_name}.iso"
     xex_dir_to_iso(settings.extract_xiso_bin, xex_dir, iso_out)
     return iso_out
