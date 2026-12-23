@@ -1,6 +1,6 @@
 FROM python:3.12-slim AS builder
 WORKDIR /build
-RUN apt-get update && apt-get install -y --no-install-recommends build-essential git ca-certificates \
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential cmake git ca-certificates \
     && git clone --depth 1 https://github.com/XboxDev/extract-xiso.git \
     && cd extract-xiso && mkdir build && cd build && cmake .. && make -j$(nproc)
 
