@@ -1,0 +1,17 @@
+services:
+  x360-manager:
+    build: .
+    container_name: x360-manager
+    restart: unless-stopped
+    ports:
+      - "8088:8088"
+    volumes:
+      - ./:/app
+    x-casaos:
+      architectures: [amd64, arm64]
+      main: x360-manager
+      title:
+        en_us: Auto-Hosted 360 Store
+        pt_br: Auto-Hosted 360 Store
+      category: Utilities
+      port_map: "8088"
