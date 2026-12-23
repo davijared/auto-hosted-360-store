@@ -1,0 +1,14 @@
+services:
+  x360-manager:
+    build: .
+    container_name: x360-manager
+    ports:
+      - "8088:8000"
+    environment:
+      - X360_DATA_DIR=/data
+      - EXTRACT_XISO_BIN=extract-xiso
+    volumes:
+      - ./inbox:/data/inbox
+      - ./library:/data/library
+      - ./config:/data/config
+    restart: unless-stopped

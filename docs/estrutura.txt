@@ -1,0 +1,18 @@
+x360-manager/
+├── .gitignore
+├── requirements.txt
+├── Dockerfile
+├── docker-compose.yml
+├── config/
+│   └── ftp.json
+├── inbox/
+├── library/
+└── src/
+    ├── __init__.py
+    ├── config.py
+    ├── scanner.py
+    ├── xex_parser.py
+    ├── converter.py
+    ├── ftp_client.py
+    ├── pipeline.py
+    └── app.py

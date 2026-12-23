@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+inbox/*
+!inbox/.gitkeep
+library/*
+!library/.gitkeep
+config/*.json
+!config/ftp.example.json
