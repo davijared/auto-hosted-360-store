@@ -69,11 +69,14 @@ def run_scan():
 @app.get("/api/library")
 def list_library():
     settings.ensure_dirs()
-    return [
-        {"name": p.name, "has_iso": (p / "iso").exists(), "has_xex": (p / "xex").exists()}
-        for p in sorted(settings.library_dir.iterdir())
-        if p.is_dir()
-    ]
+    items = []
+    for d in sorted(settings.library_dir.iterdir()):
+        if not d.is_dir():
+            continue
+        has_iso = (d / "iso").exists() or any(f.suffix.lower() == ".iso" for f in d.rglob("*") if f.is_file())
+        has_xex = (d / "xex").exists() or any(f.name.lower() == "default.xex" for f in d.rglob("*") if f.is_file())
+        items.append({"name": d.name, "has_iso": has_iso, "has_xex": has_xex})
+    return items
 
 
 @app.post("/api/library/{folder_name}/iso")
